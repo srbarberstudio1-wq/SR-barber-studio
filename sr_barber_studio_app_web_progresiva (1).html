@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SR BARBER STUDIO — Reserva & Premios</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Bebas Neue para toque urbano -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Font Awesome para íconos nítidos -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <!-- Canvas Confetti para la celebración del ticket #8 -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <!-- Configuración de colores y fuentes en Tailwind -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gold: {
+              light: '#FFE57F',
+              DEFAULT: '#F5C518',
+              bright: '#FFD700',
+              dark: '#C99700',
+            },
+            charcoal: '#111111',
+            offwhite: '#FAFAFA',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Bebas Neue', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Estilos personalizados para degradados metálicos, glassmorphism y animaciones -->
+  <style>
+    body {
+      background-color: #F4F4F5;
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .gold-gradient {
+      background: linear-gradient(135deg, #FFE066 0%, #F5C518 45%, #D49B00 100%);
+    }
+
+    .gold-text-gradient {
+      background: linear-gradient(135deg, #FFE066 0%, #F5C518 50%, #C99700 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .gold-glow {
+      box-shadow: 0 10px 30px -5px rgba(245, 197, 24, 0.45);
+    }
+
+    .card-vip {
+      background: linear-gradient(145deg, #FFFFFF 0%, #FFFDF2 55%, #FFF6CE 100%);
+      border: 1.5px solid #F5C518;
+    }
+
+    .card-vip-dark {
+      background: linear-gradient(145deg, #1A1A1A 0%, #111111 60%, #241D07 100%);
+      border: 1.5px solid rgba(245, 197, 24, 0.65);
+    }
+
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.7); }
+      50% { box-shadow: 0 0 22px 6px rgba(255, 215, 0, 0.45); }
+    }
+
+    .prize-unlocked {
+      animation: pulseGold 2s infinite;
+    }
+
+    /* Ocultar scrollbar en carrusel horizontal */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Safe area para iPhone con barra inferior */
+    .pb-safe {
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    }
+
+    /* Transición suave de vistas */
+    .tab-view {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="text-charcoal min-h-screen flex justify-center">
+
+  <!-- Contenedor principal tipo App Móvil (centrado en desktop, 100% en móvil) -->
+  <div id="app" class="w-full max-w-md bg-offwhite min-h-screen shadow-2xl relative flex flex-col overflow-x-hidden">
+
+    <!-- ======================== -->
+    <!-- HEADER SUPERIOR FIJO     -->
+    <!-- ======================== -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-zinc-200/80 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('inicio')">
+        <div class="w-10 h-10 rounded-xl bg-charcoal flex flex-col items-center justify-center shadow-md border border-gold/40">
+          <span class="font-display text-2xl leading-none gold-text-gradient tracking-wider">SR</span>
+        </div>
+        <div class="leading-tight">
+          <div class="font-display text-xl tracking-wider text-charcoal leading-none">SR <span class="text-gold-dark">BARBER</span></div>
+          <div class="text-[10px] font-bold tracking-[0.22em] text-zinc-500 uppercase">Studio • @sr_barber1_</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Botón Instagram -->
+        <a href="https://www.instagram.com/sr_barber1_/" target="_blank" rel="noopener noreferrer"
+           class="w-9 h-9 rounded-full bg-zinc-100 hover:bg-zinc-200 flex items-center justify-center text-charcoal transition active:scale-95"
+           title="Instagram @sr_barber1_">
+          <i class="fa-brands fa-instagram text-lg"></i>
+        </a>
+        <!-- Botón WhatsApp -->
+        <a href="https://wa.me/56948749686?text=Hola%20SR%20BARBER%2C%20quiero%20agendar%20un%20corte" target="_blank" rel="noopener noreferrer"
+           class="h-9 px-3 rounded-full bg-charcoal text-gold flex items-center gap-1.5 text-xs font-bold shadow-sm hover:opacity-90 transition active:scale-95">
+          <i class="fa-brands fa-whatsapp text-sm text-green-400"></i>
+          <span>WhatsApp</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- ======================== -->
+    <!-- CONTENIDO PRINCIPAL      -->
+    <!-- ======================== -->
+    <main class="flex-1 px-4 pt-4 pb-28 space-y-5">
+
+      <!-- ===================================== -->
+      <!-- VISTA 1: INICIO / PERFIL              -->
+      <!-- ===================================== -->
+      <section id="view-inicio" class="tab-view space-y-5">
+
+        <!-- Hero Card Estilo Flyer Urbano -->
+        <div class="rounded-3xl bg-charcoal text-white p-5 relative overflow-hidden shadow-xl border border-gold/30">
+          <!-- Detalle decorativo dorado -->
+          <div class="absolute -top-10 -right-10 w-36 h-36 rounded-full gold-gradient opacity-20 blur-2xl"></div>
+          <div class="absolute bottom-0 right-3 opacity-10 text-8xl font-display select-none">SR</div>
+
+          <div class="relative z-10 flex items-start justify-between">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gold/15 border border-gold/40 text-gold text-[11px] font-bold uppercase tracking-wider mb-3">
+                <span class="w-1.5 h-1.5 rounded-full bg-gold animate-pulse"></span>
+                Agenda abierta
+              </span>
+              <h1 class="font-display text-6xl leading-[0.88] gold-text-gradient tracking-wide">SR</h1>
+              <p class="font-display text-2xl tracking-[0.18em] text-white -mt-1">BARBER STUDIO</p>
+              <p class="text-xs text-zinc-400 mt-1">Cortes urbanos • Fade • Cejas • Barba • Diseño</p>
+            </div>
+            <div class="w-14 h-14 rounded-2xl gold-gradient flex items-center justify-center text-charcoal shadow-lg">
+              <i class="fa-solid fa-scissors text-2xl"></i>
+            </div>
+          </div>
+
+          <div class="relative z-10 mt-5 flex gap-2.5">
+            <button onclick="switchTab('agendar')"
+                    class="flex-1 gold-gradient text-charcoal font-extrabold text-sm py-3 px-4 rounded-2xl shadow-lg active:scale-95 transition flex items-center justify-center gap-2">
+              <i class="fa-regular fa-calendar-check"></i>
+              Agendar Hora
+            </button>
+            <button onclick="switchTab('premios')"
+                    class="flex-1 bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-sm py-3 px-4 rounded-2xl active:scale-95 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-ticket text-gold"></i>
+              Mi Ticket
+            </button>
+          </div>
+        </div>
+
+        <!-- Cápsula de recordatorio destacada (dinámica desde el Admin) -->
+        <div id="featured-capsule-container"></div>
+
+        <!-- Lista de Precios y Servicios (Exactamente como el flyer) -->
+        <div class="bg-white rounded-3xl p-5 shadow-sm border border-zinc-200/80">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="font-display text-2xl tracking-wider text-charcoal leading-none">PRECIOS Y SERVICIOS</h2>
+              <p class="text-xs text-zinc-500 mt-0.5">Valores en pesos chilenos (CLP)</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-amber-50 border border-gold/40 text-gold-dark text-[11px] font-bold">
+              <i class="fa-solid fa-star mr-1"></i>Incluye cejas
+            </span>
+          </div>
+
+          <div class="space-y-3">
+            <!-- Servicio 1 -->
+            <div class="flex items-center justify-between p-3 rounded-2xl bg-offwhite border border-zinc-200/70">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-charcoal text-gold flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-scissors"></i>
+                </div>
+                <div>
+                  <p class="font-bold text-sm text-charcoal">Corte de pelo</p>
+                  <p class="text-[11px] text-zinc-500">En local • Incluye cejas</p>
+                </div>
+              </div>
+              <span class="font-display text-2xl tracking-wide text-charcoal">$7.000</span>
+            </div>
+
+            <!-- Servicio 2 -->
+            <div class="flex items-center justify-between p-3 rounded-2xl bg-offwhite border border-zinc-200/70">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-charcoal text-gold flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-house-user"></i>
+                </div>
+                <div>
+                  <p class="font-bold text-sm text-charcoal">Corte a domicilio</p>
+                  <p class="text-[11px] text-zinc-500">Vamos a tu casa • Incluye cejas</p>
+                </div>
+              </div>
+              <span class="font-display text-2xl tracking-wide text-charcoal">$8.000</span>
+            </div>
+
+            <!-- Adicionales -->
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              <div class="p-3 rounded-2xl bg-amber-50/70 border border-gold/40 flex items-center justify-between">
+                <div>
+                  <p class="text-[10px] font-bold uppercase text-gold-dark tracking-wider">Adicional</p>
+                  <p class="font-bold text-sm text-charcoal">Barba</p>
+                </div>
+                <span class="font-display text-xl text-charcoal">+$1.000</span>
+              </div>
+              <div class="p-3 rounded-2xl bg-amber-50/70 border border-gold/40 flex items-center justify-between">
+                <div>
+                  <p class="text-[10px] font-bold uppercase text-gold-dark tracking-wider">Adicional</p>
+                  <p class="font-bold text-sm text-charcoal">Diseño</p>
+                </div>
+                <span class="font-display text-xl text-charcoal">+$1.000</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Promo Ticket de Premio rápida -->
+        <div onclick="switchTab('premios')" class="cursor-pointer card-vip rounded-3xl p-4 flex items-center gap-4 shadow-sm active:scale-[0.98] transition">
+          <div class="w-12 h-12 rounded-2xl gold-gradient flex items-center justify-center text-charcoal shrink-0 shadow">
+            <i class="fa-solid fa-crown text-xl"></i>
+          </div>
+          <div class="flex-1">
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-gold-dark">Tarjeta VIP de Fidelidad</p>
+            <p class="text-sm font-bold text-charcoal leading-snug">¡Tu 8vo corte te sale solo <span class="underline decoration-gold decoration-2">$2.000</span>!</p>
+          </div>
+          <i class="fa-solid fa-chevron-right text-gold-dark"></i>
+        </div>
+
+        <!-- Botón Instalar App (PWA) -->
+        <button onclick="openInstallModal()"
+                class="w-full bg-white hover:bg-zinc-50 border border-zinc-300 rounded-2xl p-3.5 flex items-center justify-between shadow-sm active:scale-[0.98] transition">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-zinc-900 text-gold flex items-center justify-center">
+              <i class="fa-solid fa-mobile-screen-button"></i>
+            </div>
+            <div class="text-left">
+              <p class="text-sm font-bold text-charcoal">Instalar App en iPhone / Android</p>
+              <p class="text-[11px] text-zinc-500">Ábrela directo desde tu pantalla de inicio</p>
+            </div>
+          </div>
+          <span class="text-xs font-bold text-gold-dark bg-amber-50 px-2.5 py-1 rounded-full border border-gold/40">Ver</span>
+        </button>
+
+        <!-- Contacto directo footer -->
+        <div class="text-center text-xs text-zinc-500 pt-1 pb-2 space-y-1">
+          <p class="font-semibold text-zinc-700"><i class="fa-solid fa-phone text-gold-dark mr-1"></i>+569 4874 9686</p>
+          <p><i class="fa-brands fa-instagram text-gold-dark mr-1"></i>@sr_barber1_ • SR BARBER STUDIO</p>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- VISTA 2: AGENDAR CITA Y DISPONIBILIDAD -->
+      <!-- ===================================== -->
+      <section id="view-agendar" class="tab-view hidden space-y-4">
+        <div>
+          <h2 class="font-display text-3xl tracking-wider text-charcoal leading-none">AGENDAR CITA</h2>
+          <p class="text-xs text-zinc-500 mt-1">Elige tu servicio, horario disponible y confirma por WhatsApp.</p>
+        </div>
+
+        <!-- Paso 1: Servicio Principal -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-zinc-200/80 space-y-3">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-zinc-500">1. Servicio Principal</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" id="srv-local" onclick="selectService('local')"
+                    class="p-3.5 rounded-2xl border-2 text-left transition active:scale-95">
+              <div class="flex items-center justify-between mb-1">
+                <i class="fa-solid fa-scissors text-gold-dark"></i>
+                <span class="font-display text-xl text-charcoal">$7.000</span>
+              </div>
+              <p class="font-bold text-xs text-charcoal">Corte en Local</p>
+              <p class="text-[10px] text-zinc-500">Incluye cejas</p>
+            </button>
+
+            <button type="button" id="srv-domicilio" onclick="selectService('domicilio')"
+                    class="p-3.5 rounded-2xl border-2 text-left transition active:scale-95">
+              <div class="flex items-center justify-between mb-1">
+                <i class="fa-solid fa-house-user text-gold-dark"></i>
+                <span class="font-display text-xl text-charcoal">$8.000</span>
+              </div>
+              <p class="font-bold text-xs text-charcoal">A Domicilio</p>
+              <p class="text-[10px] text-zinc-500">Incluye cejas</p>
+            </button>
+          </div>
+
+          <!-- Adicionales -->
+          <div class="pt-2 border-t border-zinc-100">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-zinc-500 mb-2">Adicionales opcionales</p>
+            <div class="grid grid-cols-2 gap-2.5">
+              <label class="flex items-center justify-between p-3 rounded-xl bg-offwhite border border-zinc-200 cursor-pointer">
+                <div class="flex items-center gap-2">
+                  <input type="checkbox" id="extra-barba" onchange="updateBookingTotal()" class="w-4 h-4 accent-amber-500 rounded" />
+                  <span class="text-xs font-bold">Barba</span>
+                </div>
+                <span class="text-xs font-extrabold text-gold-dark">+$1.000</span>
+              </label>
+
+              <label class="flex items-center justify-between p-3 rounded-xl bg-offwhite border border-zinc-200 cursor-pointer">
+                <div class="flex items-center gap-2">
+                  <input type="checkbox" id="extra-diseno" onchange="updateBookingTotal()" class="w-4 h-4 accent-amber-500 rounded" />
+                  <span class="text-xs font-bold">Diseño</span>
+                </div>
+                <span class="text-xs font-extrabold text-gold-dark">+$1.000</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Resumen de Total -->
+          <div class="flex items-center justify-between bg-charcoal text-white px-4 py-3 rounded-2xl">
+            <span class="text-xs font-semibold text-zinc-300">Total estimado</span>
+            <span id="booking-total" class="font-display text-2xl tracking-wider text-gold">$7.000</span>
+          </div>
+        </div>
+
+        <!-- Paso 2: Fecha y Horarios Disponibles -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-zinc-200/80 space-y-3">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-zinc-500">2. Fecha y Disponibilidad</p>
+          <input type="date" id="booking-date" onchange="renderTimeSlots()"
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm font-semibold focus:outline-none focus:border-gold bg-offwhite" />
+
+          <div class="flex items-center gap-3 text-[11px] font-semibold text-zinc-500 pt-1">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-white border border-zinc-400"></span> Disponible</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full gold-gradient"></span> Seleccionado</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-zinc-200"></span> Ocupado</span>
+          </div>
+
+          <div id="timeslots-grid" class="grid grid-cols-3 gap-2 pt-1"></div>
+        </div>
+
+        <!-- Paso 3: Datos del Cliente -->
+        <form onsubmit="submitBooking(event)" class="bg-white rounded-3xl p-4 shadow-sm border border-zinc-200/80 space-y-3">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-zinc-500">3. Tus Datos</p>
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">Nombre completo</label>
+            <input type="text" id="client-name" required placeholder="Ej: Matías González"
+                   class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:border-gold bg-offwhite" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">Teléfono / WhatsApp</label>
+            <input type="tel" id="client-phone" required placeholder="Ej: +569 1234 5678"
+                   class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:border-gold bg-offwhite" />
+          </div>
+
+          <button type="submit"
+                  class="w-full gold-gradient text-charcoal font-extrabold text-sm py-3.5 rounded-2xl shadow-lg active:scale-[0.98] transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-check-circle"></i>
+            Confirmar Hora
+          </button>
+        </form>
+
+        <!-- Resultado de cita confirmada -->
+        <div id="booking-success-card" class="hidden card-vip-dark text-white rounded-3xl p-5 space-y-3 shadow-xl"></div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- VISTA 3: TICKET DE PREMIOS (FIDELIDAD) -->
+      <!-- ===================================== -->
+      <section id="view-premios" class="tab-view hidden space-y-4">
+        <div>
+          <h2 class="font-display text-3xl tracking-wider text-charcoal leading-none">TICKET DE PREMIOS</h2>
+          <p class="text-xs text-zinc-500 mt-1">Al llegar a tu 8vo corte, el valor es de solo <strong class="text-gold-dark">$2.000</strong>.</p>
+        </div>
+
+        <!-- Selector / buscador de cliente -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-zinc-200/80 space-y-2.5">
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-zinc-500">Tu tarjeta de cliente</label>
+          <div class="flex gap-2">
+            <input type="text" id="loyalty-search" list="clients-datalist" placeholder="Escribe tu nombre o elige..."
+                   class="flex-1 px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm font-semibold focus:outline-none focus:border-gold bg-offwhite" />
+            <datalist id="clients-datalist"></datalist>
+            <button onclick="loadLoyaltyCard()"
+                    class="px-4 rounded-xl bg-charcoal text-gold font-bold text-xs active:scale-95 transition">
+              Ver
+            </button>
+          </div>
+          <!-- Accesos rápidos demo -->
+          <div id="quick-clients-chips" class="flex flex-wrap gap-1.5 pt-1"></div>
+        </div>
+
+        <!-- Tarjeta VIP visual -->
+        <div id="loyalty-card-container"></div>
+
+        <!-- Información de cómo funciona -->
+        <div class="bg-white rounded-2xl p-4 border border-zinc-200/80 text-xs text-zinc-600 space-y-2">
+          <p class="font-bold text-charcoal flex items-center gap-1.5">
+            <i class="fa-solid fa-circle-info text-gold-dark"></i> ¿Cómo funciona?
+          </p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>Cada vez que te cortas en <strong>SR BARBER STUDIO</strong> se marca una casilla.</li>
+            <li>Al completar la casilla <strong>#8</strong>, se desbloquea tu premio automáticamente.</li>
+            <li>Muestra este ticket al barbero para pagar solo <strong>$2.000</strong> en tu corte.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- VISTA 4: CÁPSULAS Y NOVEDADES (FEED)  -->
+      <!-- ===================================== -->
+      <section id="view-novedades" class="tab-view hidden space-y-4">
+        <div class="flex items-end justify-between">
+          <div>
+            <h2 class="font-display text-3xl tracking-wider text-charcoal leading-none">NOVEDADES</h2>
+            <p class="text-xs text-zinc-500 mt-1">Cápsulas de recordatorio, tips y promos.</p>
+          </div>
+          <span id="posts-count-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-zinc-200 text-zinc-700"></span>
+        </div>
+
+        <!-- Carrusel horizontal de cápsulas rápidas -->
+        <div id="capsules-carousel" class="flex gap-3 overflow-x-auto no-scrollbar pb-1"></div>
+
+        <!-- Feed vertical de posts -->
+        <div id="posts-feed" class="space-y-3"></div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- VISTA 5: PANEL ADMIN DEL BARBERO      -->
+      <!-- ===================================== -->
+      <section id="view-admin" class="tab-view hidden space-y-4">
+
+        <!-- Pantalla de PIN -->
+        <div id="admin-lock-screen" class="bg-white rounded-3xl p-6 shadow-sm border border-zinc-200/80 text-center space-y-4">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-charcoal text-gold flex items-center justify-center shadow-md border border-gold/40">
+            <i class="fa-solid fa-lock text-2xl"></i>
+          </div>
+          <div>
+            <h2 class="font-display text-3xl tracking-wider text-charcoal">PANEL BARBERO</h2>
+            <p class="text-xs text-zinc-500 mt-1">Ingresa tu PIN de administrador para gestionar la app.</p>
+            <p class="text-[11px] text-gold-dark font-semibold mt-1">(PIN de prueba por defecto: <strong>1234</strong>)</p>
+          </div>
+          <input type="password" id="admin-pin-input" maxlength="6" inputmode="numeric" placeholder="••••"
+                 class="w-40 mx-auto text-center text-2xl tracking-[0.4em] font-bold px-4 py-2.5 rounded-2xl border-2 border-zinc-300 focus:border-gold focus:outline-none bg-offwhite" />
+          <div id="admin-pin-error" class="text-xs text-red-600 font-semibold hidden">PIN incorrecto. Intenta nuevamente.</div>
+          <button onclick="verifyAdminPin()"
+                  class="w-full gold-gradient text-charcoal font-extrabold text-sm py-3 rounded-2xl shadow active:scale-95 transition">
+            Ingresar al Panel
+          </button>
+        </div>
+
+        <!-- Panel desbloqueado -->
+        <div id="admin-dashboard" class="hidden space-y-4">
+          <div class="flex items-center justify-between bg-charcoal text-white rounded-2xl p-3.5">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-xl gold-gradient text-charcoal flex items-center justify-center">
+                <i class="fa-solid fa-shield-halved text-sm"></i>
+              </div>
+              <div>
+                <p class="text-xs font-extrabold text-gold leading-none">MODO ADMIN ACTIVO</p>
+                <p class="text-[10px] text-zinc-400">SR BARBER STUDIO</p>
+              </div>
+            </div>
+            <button onclick="logoutAdmin()" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 transition">
+              Salir
+            </button>
+          </div>
+
+          <!-- Sub-tabs de administración -->
+          <div class="grid grid-cols-3 gap-1.5 bg-zinc-200/70 p-1 rounded-2xl">
+            <button onclick="switchAdminSubtab('posts')" id="asub-posts" class="text-xs font-bold py-2 rounded-xl transition">Cápsulas</button>
+            <button onclick="switchAdminSubtab('premios')" id="asub-premios" class="text-xs font-bold py-2 rounded-xl transition">Premios</button>
+            <button onclick="switchAdminSubtab('agenda')" id="asub-agenda" class="text-xs font-bold py-2 rounded-xl transition">Agenda</button>
+          </div>
+
+          <!-- Sub-tab: Publicar / editar posts -->
+          <div id="admin-panel-posts" class="space-y-3">
+            <form onsubmit="saveAdminPost(event)" class="bg-white rounded-3xl p-4 shadow-sm border border-zinc-200/80 space-y-3">
+              <div class="flex items-center justify-between">
+                <p id="post-form-title" class="text-xs font-extrabold uppercase tracking-wider text-zinc-600">Nueva Cápsula / Post</p>
+                <button type="button" id="cancel-edit-btn" onclick="resetPostForm()" class="hidden text-[11px] font-bold text-red-500">Cancelar</button>
+              </div>
+              <input type="hidden" id="edit-post-id" />
+              <input type="text" id="post-title" required placeholder="Título (ej: Aviso importante)"
+                     class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:border-gold bg-offwhite" />
+              <textarea id="post-message" rows="3" required placeholder="Escribe el mensaje de la cápsula..."
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:border-gold bg-offwhite"></textarea>
+              <div class="flex items-center gap-2">
+                <select id="post-tag" class="flex-1 px-3 py-2.5 rounded-xl border border-zinc-300 text-xs font-bold bg-offwhite">
+                  <option value="Aviso">Aviso</option>
+                  <option value="Promo">Promo</option>
+                  <option value="Tip">Tip</option>
+                </select>
+                <label class="flex items-center gap-2 px-3 py-2.5 rounded-xl border border-zinc-200 bg-offwhite text-xs font-bold cursor-pointer">
+                  <input type="checkbox" id="post-pinned" class="accent-amber-500 w-4 h-4" />
+                  Fijar arriba
+                </label>
+              </div>
+              <button type="submit" class="w-full gold-gradient text-charcoal font-extrabold text-sm py-3 rounded-2xl shadow">
+                Publicar
+              </button>
+            </form>
+
+            <div id="admin-posts-list" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Sub-tab: Gestionar Tickets de Premios -->
+          <div id="admin-panel-premios" class="hidden space-y-3">
+            <form onsubmit="addLoyaltyClient(event)" class="bg-white rounded-3xl p-4 shadow-sm border border-zinc-200/80 flex gap-2">
+              <input type="text" id="new-loyalty-name" required placeholder="Nuevo cliente (ej: Diego)"
+                     class="flex-1 px-3.5 py-2 rounded-xl border border-zinc-300 text-sm focus:outline-none focus:border-gold bg-offwhite" />
+              <button type="submit" class="px-4 rounded-xl bg-charcoal text-gold font-bold text-xs">Agregar</button>
+            </form>
+            <div id="admin-loyalty-list" class="space-y-3"></div>
+          </div>
+
+          <!-- Sub-tab: Bloquear horarios y ver citas -->
+          <div id="admin-panel-agenda" class="hidden space-y-3">
+            <div class="bg-white rounded-3xl p-4 shadow-sm border border-zinc-200/80 space-y-3">
+              <p class="text-xs font-extrabold uppercase tracking-wider text-zinc-600">Bloquear / Liberar Horarios</p>
+              <input type="date" id="admin-agenda-date" onchange="renderAdminAgenda()"
+                     class="w-full px-3.5 py-2 rounded-xl border border-zinc-300 text-sm font-semibold bg-offwhite" />
+              <div id="admin-slots-grid" class="grid grid-cols-3 gap-2"></div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-4 shadow-sm border border-zinc-200/80 space-y-2.5">
+              <p class="text-xs font-extrabold uppercase tracking-wider text-zinc-600">Citas Agendadas</p>
+              <div id="admin-appointments-list" class="space-y-2"></div>
+            </div>
+          </div>
+
+          <!-- Cambiar PIN -->
+          <div class="bg-white rounded-2xl p-3.5 border border-zinc-200/80 flex items-center gap-2">
+            <input type="password" id="new-admin-pin" maxlength="6" placeholder="Nuevo PIN"
+                   class="flex-1 px-3 py-2 rounded-xl border border-zinc-300 text-xs bg-offwhite" />
+            <button onclick="updateAdminPin()" class="px-3.5 py-2 rounded-xl bg-zinc-900 text-white text-xs font-bold">
+              Cambiar PIN
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ======================== -->
+    <!-- NAVEGACIÓN INFERIOR FIJA -->
+    <!-- ======================== -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-zinc-200 z-40 pb-safe shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+      <div class="grid grid-cols-5 px-2 pt-2">
+        <button onclick="switchTab('inicio')" data-tab="inicio" class="nav-btn flex flex-col items-center gap-1 py-1 text-zinc-400 transition">
+          <i class="fa-solid fa-house text-lg"></i>
+          <span class="text-[10px] font-bold">Inicio</span>
+        </button>
+        <button onclick="switchTab('agendar')" data-tab="agendar" class="nav-btn flex flex-col items-center gap-1 py-1 text-zinc-400 transition">
+          <i class="fa-regular fa-calendar-check text-lg"></i>
+          <span class="text-[10px] font-bold">Agendar</span>
+        </button>
+        <button onclick="switchTab('premios')" data-tab="premios" class="nav-btn flex flex-col items-center gap-1 py-1 text-zinc-400 transition">
+          <i class="fa-solid fa-ticket text-lg"></i>
+          <span class="text-[10px] font-bold">Premios</span>
+        </button>
+        <button onclick="switchTab('novedades')" data-tab="novedades" class="nav-btn flex flex-col items-center gap-1 py-1 text-zinc-400 transition">
+          <i class="fa-solid fa-bolt text-lg"></i>
+          <span class="text-[10px] font-bold">Novedades</span>
+        </button>
+        <button onclick="switchTab('admin')" data-tab="admin" class="nav-btn flex flex-col items-center gap-1 py-1 text-zinc-400 transition">
+          <i class="fa-solid fa-user-shield text-lg"></i>
+          <span class="text-[10px] font-bold">Admin</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ======================== -->
+    <!-- MODAL INSTALAR APP PWA   -->
+    <!-- ======================== -->
+    <div id="install-modal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-end sm:items-center justify-center p-4">
+      <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-charcoal text-gold flex items-center justify-center font-display text-xl">SR</div>
+            <div>
+              <h3 class="font-bold text-sm text-charcoal">Instalar SR BARBER STUDIO</h3>
+              <p class="text-[11px] text-zinc-500">Acceso directo en tu celular</p>
+            </div>
+          </div>
+          <button onclick="closeInstallModal()" class="w-8 h-8 rounded-full bg-zinc-100 flex items-center justify-center text-zinc-600">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="space-y-3 text-xs text-zinc-700">
+          <div class="p-3 rounded-2xl bg-offwhite border border-zinc-200 space-y-1">
+            <p class="font-extrabold text-charcoal flex items-center gap-1.5">
+              <i class="fa-brands fa-apple text-base"></i> En iPhone (Safari):
+            </p>
+            <p>1. Toca el botón <strong>Compartir</strong> <i class="fa-solid fa-arrow-up-from-bracket text-blue-500 mx-0.5"></i> abajo en Safari.</p>
+            <p>2. Elige <strong>"Agregar a pantalla de inicio"</strong>.</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-offwhite border border-zinc-200 space-y-1">
+            <p class="font-extrabold text-charcoal flex items-center gap-1.5">
+              <i class="fa-brands fa-android text-base text-green-600"></i> En Android (Chrome):
+            </p>
+            <p>1. Toca los <strong>3 puntos</strong> <i class="fa-solid fa-ellipsis-vertical mx-0.5"></i> arriba a la derecha.</p>
+            <p>2. Selecciona <strong>"Instalar aplicación"</strong> o <strong>"Agregar a pantalla principal"</strong>.</p>
+          </div>
+        </div>
+
+        <button onclick="closeInstallModal()" class="w-full gold-gradient text-charcoal font-extrabold text-sm py-3 rounded-2xl shadow">
+          ¡Entendido!
+        </button>
+      </div>
+    </div>
+
+    <!-- Toast de notificación -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-charcoal text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-xl border border-gold/40 hidden transition-all"></div>
+  </div>
+
+  <!-- ======================== -->
+  <!-- LÓGICA DE LA APLICACIÓN  -->
+  <!-- ======================== -->
+  <script>
+    // Constantes de negocio
+    const BARBER_WHATSAPP = '56948749686';
+    const TIME_SLOTS = ['10:00', '11:00', '12:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00'];
+    const STORAGE_KEY = 'sr_barber_studio_state_v1';
+
+    // Fecha de hoy en formato YYYY-MM-DD
+    function getTodayISO() {
+      const d = new Date();
+      const offset = d.getTimezoneOffset() * 60000;
+      return new Date(d.getTime() - offset).toISOString().split('T')[0];
+    }
+
+    // Formato de pesos chilenos ($7.000)
+    function formatCLP(amount) {
+      return '$' + Number(amount).toLocaleString('es-CL');
+    }
+
+    // Estado inicial por defecto
+    const defaultState = {
+      adminPin: '1234',
+      posts: [
+        {
+          id: 'p1',
+          title: 'Solo cortaremos hasta el 23',
+          message: '¡Agenda tu hora antes que se llenen los cupos para fin de mes!',
+          tag: 'Aviso',
+          pinned: true,
+          date: 'Hoy',
+        },
+        {
+          id: 'p2',
+          title: 'Cómo mantener tu fade y cejas impecables',
+          message: 'Evita frotar fuerte con la toalla, hidrata tu piel y pasa una peineta suave siguiendo la dirección del corte.',
+          tag: 'Tip',
+          pinned: false,
+          date: 'Hace 2 días',
+        },
+        {
+          id: 'p3',
+          title: 'Tu 8vo corte te sale solo $2.000',
+          message: 'Recuerda que cada corte suma una casilla en tu Ticket VIP de premios. ¡No olvides pedir tu marca!',
+          tag: 'Promo',
+          pinned: false,
+          date: 'Hace 4 días',
+        },
+      ],
+      clients: [
+        { id: 'c1', name: 'Carlos', stamps: 7 }, // A 1 corte de desbloquear el premio
+        { id: 'c2', name: 'Benjamín', stamps: 8 }, // Premio desbloqueado (listo para confeti)
+        { id: 'c3', name: 'Vicente', stamps: 3 },
+      ],
+      appointments: [
+        {
+          id: 'a1',
+          date: getTodayISO(),
+          time: '12:00',
+          service: 'Corte en Local',
+          extras: ['Barba'],
+          total: 8000,
+          name: 'Felipe Rojas',
+          phone: '+569 5555 4321',
+        },
+      ],
+      blockedSlots: {
+        // 'YYYY-MM-DD': ['14:00']
+      },
+    };
+
+    // Cargar o guardar estado en localStorage
+    let state = loadState();
+    let selectedService = 'local'; // 'local' | 'domicilio'
+    let selectedTimeSlot = '';
+    let activeLoyaltyClient = state.clients[0]?.name || 'Carlos';
+    let isAdminLoggedIn = false;
+    let currentAdminSubtab = 'posts';
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {
+        console.error('Error leyendo localStorage:', e);
+      }
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Error guardando localStorage:', e);
+      }
+    }
+
+    // Toast visual (sin usar alert())
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    // Navegación entre tabs principales
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`view-${tab}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        btn.classList.toggle('text-charcoal', isActive);
+        btn.classList.toggle('text-zinc-400', !isActive);
+        const icon = btn.querySelector('i');
+        icon.classList.toggle('text-gold-dark', isActive);
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (tab === 'inicio') renderFeaturedCapsule();
+      if (tab === 'agendar') renderTimeSlots();
+      if (tab === 'premios') renderLoyaltySection();
+      if (tab === 'novedades') renderFeedSection();
+      if (tab === 'admin' && isAdminLoggedIn) renderAdminAll();
+    }
+
+    // ========================
+    // INICIO: CÁPSULA DESTACADA
+    // ========================
+    function renderFeaturedCapsule() {
+      const container = document.getElementById('featured-capsule-container');
+      const featured = state.posts.find(p => p.pinned) || state.posts[0];
+      if (!featured) {
+        container.innerHTML = '';
+        return;
+      }
+      const badgeColor =
+        featured.tag === 'Aviso'
+          ? 'bg-red-500/15 text-red-700 border-red-300'
+          : featured.tag === 'Promo'
+          ? 'bg-amber-100 text-gold-dark border-gold/50'
+          : 'bg-blue-50 text-blue-700 border-blue-200';
+
+      container.innerHTML = `
+        <div onclick="switchTab('novedades')" class="cursor-pointer bg-amber-50 border border-gold/60 rounded-3xl p-4 shadow-sm flex items-start gap-3 active:scale-[0.99] transition">
+          <div class="w-10 h-10 rounded-2xl gold-gradient text-charcoal flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+            <i class="fa-solid fa-bullhorn"></i>
+          </div>
+          <div class="flex-1">
+            <div class="flex items-center gap-2 mb-0.5">
+              <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full border ${badgeColor}">${featured.tag}</span>
+              <span class="text-[10px] text-zinc-500 font-medium">${featured.date}</span>
+            </div>
+            <h3 class="text-sm font-extrabold text-charcoal leading-snug">${featured.title}</h3>
+            <p class="text-xs text-zinc-700 mt-0.5 leading-relaxed">${featured.message}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    // ========================
+    // AGENDAR CITA
+    // ========================
+    function selectService(type) {
+      selectedService = type;
+      const btnLocal = document.getElementById('srv-local');
+      const btnDom = document.getElementById('srv-domicilio');
+
+      if (type === 'local') {
+        btnLocal.className = 'p-3.5 rounded-2xl border-2 border-gold bg-amber-50/70 text-left transition active:scale-95';
+        btnDom.className = 'p-3.5 rounded-2xl border-2 border-zinc-200 bg-offwhite text-left transition active:scale-95';
+      } else {
+        btnDom.className = 'p-3.5 rounded-2xl border-2 border-gold bg-amber-50/70 text-left transition active:scale-95';
+        btnLocal.className = 'p-3.5 rounded-2xl border-2 border-zinc-200 bg-offwhite text-left transition active:scale-95';
+      }
+      updateBookingTotal();
+    }
+
+    function calculateTotal() {
+      let total = selectedService === 'local' ? 7000 : 8000;
+      if (document.getElementById('extra-barba').checked) total += 1000;
+      if (document.getElementById('extra-diseno').checked) total += 1000;
+      return total;
+    }
+
+    function updateBookingTotal() {
+      document.getElementById('booking-total').textContent = formatCLP(calculateTotal());
+    }
+
+    function isSlotOccupied(date, time) {
+      const hasAppt = state.appointments.some(a => a.date === date && a.time === time);
+      const isBlocked = (state.blockedSlots[date] || []).includes(time);
+      return hasAppt || isBlocked;
+    }
+
+    function renderTimeSlots() {
+      const dateInput = document.getElementById('booking-date');
+      if (!dateInput.value) dateInput.value = getTodayISO();
+      const date = dateInput.value;
+      const grid = document.getElementById('timeslots-grid');
+
+      grid.innerHTML = TIME_SLOTS.map(time => {
+        const occupied = isSlotOccupied(date, time);
+        const isSelected = selectedTimeSlot === time && !occupied;
+
+        if (occupied) {
+          return `<button type="button" disabled class="py-2.5 rounded-xl bg-zinc-200/80 text-zinc-400 text-xs font-bold line-through cursor-not-allowed">${time}</button>`;
+        }
+        return `
+          <button type="button" onclick="chooseTimeSlot('${time}')"
+            class="py-2.5 rounded-xl text-xs font-extrabold transition active:scale-95 border ${
+              isSelected
+                ? 'gold-gradient text-charcoal border-gold-dark shadow-md'
+                : 'bg-offwhite text-charcoal border-zinc-300 hover:border-gold'
+            }">
+            ${time}
+          </button>`;
+      }).join('');
+    }
+
+    function chooseTimeSlot(time) {
+      selectedTimeSlot = time;
+      renderTimeSlots();
+    }
+
+    function submitBooking(e) {
+      e.preventDefault();
+      const date = document.getElementById('booking-date').value;
+      const name = document.getElementById('client-name').value.trim();
+      const phone = document.getElementById('client-phone').value.trim();
+
+      if (!selectedTimeSlot) {
+        showToast('Por favor elige un horario disponible');
+        return;
+      }
+      if (isSlotOccupied(date, selectedTimeSlot)) {
+        showToast('Ese horario ya no está disponible');
+        renderTimeSlots();
+        return;
+      }
+
+      const serviceLabel = selectedService === 'local' ? 'Corte en Local (incluye cejas)' : 'Corte a Domicilio (incluye cejas)';
+      const extras = [];
+      if (document.getElementById('extra-barba').checked) extras.push('Barba');
+      if (document.getElementById('extra-diseno').checked) extras.push('Diseño');
+      const total = calculateTotal();
+
+      const newAppt = {
+        id: 'a_' + Date.now(),
+        date,
+        time: selectedTimeSlot,
+        service: serviceLabel,
+        extras,
+        total,
+        name,
+        phone,
+      };
+
+      state.appointments.push(newAppt);
+      saveState();
+
+      const extrasText = extras.length ? ` + ${extras.join(' + ')}` : '';
+      const waMsg = encodeURIComponent(
+        `¡Hola SR BARBER! 👋 Acabo de agendar una hora:\n\n` +
+        `👤 Nombre: ${name}\n` +
+        `📞 Teléfono: ${phone}\n` +
+        `✂️ Servicio: ${serviceLabel}${extrasText}\n` +
+        `📅 Fecha: ${date}\n` +
+        `🕒 Hora: ${selectedTimeSlot}\n` +
+        `💰 Total: ${formatCLP(total)}`
+      );
+      const waUrl = `https://wa.me/${BARBER_WHATSAPP}?text=${waMsg}`;
+
+      const successCard = document.getElementById('booking-success-card');
+      successCard.classList.remove('hidden');
+      successCard.innerHTML = `
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl gold-gradient text-charcoal flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-check text-xl"></i>
+          </div>
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-gold">¡Hora reservada!</p>
+            <h3 class="font-bold text-base">${date} a las ${selectedTimeSlot}</h3>
+          </div>
+        </div>
+        <p class="text-xs text-zinc-300 leading-relaxed">
+          ${serviceLabel}${extrasText} • Total: <strong class="text-gold">${formatCLP(total)}</strong>.
+          Envía tu resumen por WhatsApp para confirmar directo con SR Barber.
+        </p>
+        <a href="${waUrl}" target="_blank" rel="noopener noreferrer"
+           class="w-full py-3 rounded-2xl bg-green-500 hover:bg-green-600 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg transition">
+          <i class="fa-brands fa-whatsapp text-lg"></i>
+          Enviar resumen por WhatsApp
+        </a>
+      `;
+
+      selectedTimeSlot = '';
+      renderTimeSlots();
+      successCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      showToast('¡Cita agendada con éxito!');
+    }
+
+    // ========================
+    // TICKET DE PREMIOS
+    // ========================
+    function renderLoyaltySection() {
+      const datalist = document.getElementById('clients-datalist');
+      datalist.innerHTML = state.clients.map(c => `<option value="${c.name}">`).join('');
+
+      const chips = document.getElementById('quick-clients-chips');
+      chips.innerHTML = state.clients
+        .map(
+          c => `
+        <button onclick="selectLoyaltyClient('${c.name}')"
+          class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${
+            activeLoyaltyClient.toLowerCase() === c.name.toLowerCase()
+              ? 'bg-charcoal text-gold border-charcoal'
+              : 'bg-zinc-100 text-zinc-700 border-zinc-200 hover:border-gold'
+          }">
+          ${c.name} (${c.stamps}/8)
+        </button>`
+        )
+        .join('');
+
+      const input = document.getElementById('loyalty-search');
+      if (!input.value) input.value = activeLoyaltyClient;
+
+      let client = state.clients.find(c => c.name.toLowerCase() === activeLoyaltyClient.toLowerCase());
+      if (!client) {
+        client = { name: activeLoyaltyClient || 'Cliente VIP', stamps: 0 };
+      }
+
+      const isUnlocked = client.stamps >= 8;
+      const boxesHtml = Array.from({ length: 8 }, (_, idx) => {
+        const num = idx + 1;
+        const filled = num <= client.stamps;
+        const isLast = num === 8;
+
+        if (isLast) {
+          return `
+            <div class="aspect-square rounded-2xl flex flex-col items-center justify-center text-center p-1 border-2 transition ${
+              isUnlocked
+                ? 'gold-gradient text-charcoal border-gold-dark prize-unlocked scale-105'
+                : 'bg-amber-50/70 text-gold-dark border-dashed border-gold'
+            }">
+              <i class="fa-solid ${isUnlocked ? 'fa-crown' : 'fa-gift'} text-lg mb-0.5"></i>
+              <span class="text-[9px] font-black leading-tight uppercase">PREMIO<br>$2.000</span>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="aspect-square rounded-2xl flex flex-col items-center justify-center border-2 transition ${
+            filled
+              ? 'gold-gradient text-charcoal border-gold-dark shadow-sm'
+              : 'bg-white text-zinc-400 border-zinc-200'
+          }">
+            ${filled ? '<i class="fa-solid fa-scissors text-lg"></i>' : `<span class="font-display text-xl">${num}</span>`}
+            <span class="text-[9px] font-bold opacity-75">#${num}</span>
+          </div>
+        `;
+      }).join('');
+
+      const container = document.getElementById('loyalty-card-container');
+      container.innerHTML = `
+        <div class="card-vip rounded-3xl p-5 shadow-lg space-y-4 relative overflow-hidden">
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-charcoal text-gold text-[10px] font-extrabold uppercase tracking-wider">
+                <i class="fa-solid fa-star"></i> VIP Fidelidad
+              </span>
+              <h3 class="font-display text-3xl tracking-wider text-charcoal mt-1">${client.name}</h3>
+            </div>
+            <div class="text-right">
+              <p class="text-[10px] font-bold uppercase text-zinc-500">Progreso</p>
+              <p class="font-display text-3xl text-gold-dark leading-none">${Math.min(client.stamps, 8)}/8</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-4 gap-2.5">${boxesHtml}</div>
+
+          ${
+            isUnlocked
+              ? `
+            <div class="bg-charcoal text-white rounded-2xl p-3.5 text-center space-y-2 border border-gold/50">
+              <p class="text-xs font-extrabold text-gold uppercase tracking-wider">🎉 ¡Felicidades! Ticket desbloqueado</p>
+              <p class="text-sm font-bold">CORTE POR <span class="text-gold text-lg">$2.000</span></p>
+              <p class="text-[10px] text-zinc-400">Código canjeable: <strong>SR-${client.name.slice(0, 3).toUpperCase()}-2000</strong></p>
+              <button onclick="fireConfetti()" class="px-4 py-1.5 rounded-full gold-gradient text-charcoal text-[11px] font-extrabold">
+                Celebrar 🎉
+              </button>
+            </div>
+          `
+              : `
+            <div class="bg-white/80 rounded-2xl p-3 text-center text-xs font-semibold text-zinc-700 border border-gold/30">
+              Te faltan <strong class="text-gold-dark">${8 - client.stamps} cortes</strong> para tu premio de <strong>$2.000</strong>.
+            </div>
+          `
+          }
+        </div>
+      `;
+
+      if (isUnlocked && !window._confettiShownFor?.has(client.name)) {
+        window._confettiShownFor = window._confettiShownFor || new Set();
+        window._confettiShownFor.add(client.name);
+        setTimeout(fireConfetti, 250);
+      }
+    }
+
+    function selectLoyaltyClient(name) {
+      activeLoyaltyClient = name;
+      document.getElementById('loyalty-search').value = name;
+      renderLoyaltySection();
+    }
+
+    function loadLoyaltyCard() {
+      const val = document.getElementById('loyalty-search').value.trim();
+      if (!val) return;
+      activeLoyaltyClient = val;
+      renderLoyaltySection();
+    }
+
+    function fireConfetti() {
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 90,
+          spread: 70,
+          origin: { y: 0.6 },
+          colors: ['#FFD700', '#F5C518', '#111111', '#FFFFFF'],
+        });
+      }
+    }
+
+    // ========================
+    // NOVEDADES / CÁPSULAS
+    // ========================
+    function renderFeedSection() {
+      const sorted = [...state.posts].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+      document.getElementById('posts-count-badge').textContent = `${sorted.length} publicaciones`;
+
+      const carousel = document.getElementById('capsules-carousel');
+      carousel.innerHTML = sorted
+        .map(
+          p => `
+        <div class="min-w-[210px] max-w-[210px] rounded-2xl p-3.5 bg-charcoal text-white border border-gold/35 shrink-0 flex flex-col justify-between shadow">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-gold/20 text-gold">${p.tag}</span>
+            ${p.pinned ? '<i class="fa-solid fa-thumbtack text-gold text-xs"></i>' : ''}
+          </div>
+          <p class="font-bold text-xs leading-snug line-clamp-2">${p.title}</p>
+          <p class="text-[10px] text-zinc-400 mt-2">${p.date}</p>
+        </div>`
+        )
+        .join('');
+
+      const feed = document.getElementById('posts-feed');
+      feed.innerHTML = sorted
+        .map(p => {
+          const tagCls =
+            p.tag === 'Aviso'
+              ? 'bg-red-50 text-red-700 border-red-200'
+              : p.tag === 'Promo'
+              ? 'bg-amber-50 text-gold-dark border-gold/50'
+              : 'bg-blue-50 text-blue-700 border-blue-200';
+          return `
+          <article class="bg-white rounded-3xl p-4 shadow-sm border ${p.pinned ? 'border-gold' : 'border-zinc-200/80'} space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full border ${tagCls}">${p.tag}</span>
+                ${p.pinned ? '<span class="text-[10px] font-bold text-gold-dark"><i class="fa-solid fa-thumbtack mr-1"></i>Fijado</span>' : ''}
+              </div>
+              <span class="text-[11px] text-zinc-400 font-medium">${p.date}</span>
+            </div>
+            <h3 class="font-extrabold text-sm text-charcoal">${p.title}</h3>
+            <p class="text-xs text-zinc-600 leading-relaxed">${p.message}</p>
+          </article>`;
+        })
+        .join('');
+    }
+
+    // ========================
+    // PANEL ADMIN
+    // ========================
+    function verifyAdminPin() {
+      const entered = document.getElementById('admin-pin-input').value.trim();
+      if (entered === state.adminPin) {
+        isAdminLoggedIn = true;
+        document.getElementById('admin-pin-error').classList.add('hidden');
+        document.getElementById('admin-lock-screen').classList.add('hidden');
+        document.getElementById('admin-dashboard').classList.remove('hidden');
+        document.getElementById('admin-pin-input').value = '';
+        switchAdminSubtab(currentAdminSubtab);
+        renderAdminAll();
+      } else {
+        document.getElementById('admin-pin-error').classList.remove('hidden');
+      }
+    }
+
+    function logoutAdmin() {
+      isAdminLoggedIn = false;
+      document.getElementById('admin-dashboard').classList.add('hidden');
+      document.getElementById('admin-lock-screen').classList.remove('hidden');
+    }
+
+    function updateAdminPin() {
+      const newPin = document.getElementById('new-admin-pin').value.trim();
+      if (newPin.length < 4) {
+        showToast('El PIN debe tener al menos 4 dígitos');
+        return;
+      }
+      state.adminPin = newPin;
+      saveState();
+      document.getElementById('new-admin-pin').value = '';
+      showToast('PIN actualizado correctamente');
+    }
+
+    function switchAdminSubtab(sub) {
+      currentAdminSubtab = sub;
+      ['posts', 'premios', 'agenda'].forEach(key => {
+        document.getElementById(`admin-panel-${key}`).classList.toggle('hidden', key !== sub);
+        const btn = document.getElementById(`asub-${key}`);
+        btn.className =
+          key === sub
+            ? 'text-xs font-extrabold py-2 rounded-xl bg-white text-charcoal shadow-sm transition'
+            : 'text-xs font-bold py-2 rounded-xl text-zinc-600 transition';
+      });
+      if (sub === 'agenda') renderAdminAgenda();
+    }
+
+    function renderAdminAll() {
+      renderAdminPosts();
+      renderAdminLoyalty();
+      renderAdminAgenda();
+    }
+
+    // Admin: Posts
+    function saveAdminPost(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-post-id').value;
+      const title = document.getElementById('post-title').value.trim();
+      const message = document.getElementById('post-message').value.trim();
+      const tag = document.getElementById('post-tag').value;
+      const pinned = document.getElementById('post-pinned').checked;
+
+      if (pinned) {
+        state.posts.forEach(p => (p.pinned = false));
+      }
+
+      if (id) {
+        const idx = state.posts.findIndex(p => p.id === id);
+        if (idx !== -1) state.posts[idx] = { ...state.posts[idx], title, message, tag, pinned };
+        showToast('Publicación actualizada');
+      } else {
+        state.posts.unshift({
+          id: 'p_' + Date.now(),
+          title,
+          message,
+          tag,
+          pinned,
+          date: 'Hoy',
+        });
+        showToast('Cápsula publicada');
+      }
+
+      saveState();
+      resetPostForm();
+      renderAdminPosts();
+      renderFeaturedCapsule();
+    }
+
+    function editAdminPost(id) {
+      const p = state.posts.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('edit-post-id').value = p.id;
+      document.getElementById('post-title').value = p.title;
+      document.getElementById('post-message').value = p.message;
+      document.getElementById('post-tag').value = p.tag;
+      document.getElementById('post-pinned').checked = p.pinned;
+      document.getElementById('post-form-title').textContent = 'Editar Publicación';
+      document.getElementById('cancel-edit-btn').classList.remove('hidden');
+    }
+
+    function resetPostForm() {
+      document.getElementById('edit-post-id').value = '';
+      document.getElementById('post-title').value = '';
+      document.getElementById('post-message').value = '';
+      document.getElementById('post-tag').value = 'Aviso';
+      document.getElementById('post-pinned').checked = false;
+      document.getElementById('post-form-title').textContent = 'Nueva Cápsula / Post';
+      document.getElementById('cancel-edit-btn').classList.add('hidden');
+    }
+
+    function deleteAdminPost(id) {
+      state.posts = state.posts.filter(p => p.id !== id);
+      saveState();
+      renderAdminPosts();
+      renderFeaturedCapsule();
+      showToast('Publicación eliminada');
+    }
+
+    function renderAdminPosts() {
+      const list = document.getElementById('admin-posts-list');
+      list.innerHTML = state.posts
+        .map(
+          p => `
+        <div class="bg-white rounded-2xl p-3.5 border border-zinc-200 flex items-start justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-1.5 mb-0.5">
+              <span class="text-[10px] font-extrabold uppercase text-gold-dark">${p.tag}</span>
+              ${p.pinned ? '<i class="fa-solid fa-thumbtack text-[10px] text-gold-dark"></i>' : ''}
+            </div>
+            <p class="text-xs font-bold text-charcoal">${p.title}</p>
+            <p class="text-[11px] text-zinc-500 line-clamp-2">${p.message}</p>
+          </div>
+          <div class="flex gap-1.5 shrink-0">
+            <button onclick="editAdminPost('${p.id}')" class="w-8 h-8 rounded-xl bg-zinc-100 text-zinc-700 text-xs"><i class="fa-solid fa-pen"></i></button>
+            <button onclick="deleteAdminPost('${p.id}')" class="w-8 h-8 rounded-xl bg-red-50 text-red-600 text-xs"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>`
+        )
+        .join('');
+    }
+
+    // Admin: Premios
+    function addLoyaltyClient(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-loyalty-name').value.trim();
+      if (!name) return;
+      if (state.clients.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+        showToast('Ese cliente ya existe');
+        return;
+      }
+      state.clients.push({ id: 'c_' + Date.now(), name, stamps: 0 });
+      saveState();
+      document.getElementById('new-loyalty-name').value = '';
+      renderAdminLoyalty();
+      showToast(`Cliente ${name} agregado`);
+    }
+
+    function updateClientStamps(id, delta) {
+      const c = state.clients.find(x => x.id === id);
+      if (!c) return;
+      c.stamps = Math.max(0, Math.min(8, c.stamps + delta));
+      saveState();
+      renderAdminLoyalty();
+    }
+
+    function resetClientCard(id) {
+      const c = state.clients.find(x => x.id === id);
+      if (!c) return;
+      c.stamps = 0;
+      if (window._confettiShownFor) window._confettiShownFor.delete(c.name);
+      saveState();
+      renderAdminLoyalty();
+      showToast(`Tarjeta de ${c.name} reiniciada`);
+    }
+
+    function renderAdminLoyalty() {
+      const list = document.getElementById('admin-loyalty-list');
+      list.innerHTML = state.clients
+        .map(
+          c => `
+        <div class="bg-white rounded-2xl p-3.5 border border-zinc-200 flex items-center justify-between gap-2">
+          <div>
+            <p class="font-bold text-sm text-charcoal">${c.name}</p>
+            <p class="text-[11px] font-semibold ${c.stamps >= 8 ? 'text-gold-dark' : 'text-zinc-500'}">
+              ${c.stamps >= 8 ? '👑 ¡Premio $2.000 disponible!' : `${c.stamps} / 8 casillas marcadas`}
+            </p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="updateClientStamps('${c.id}', -1)" class="w-8 h-8 rounded-xl bg-zinc-100 font-bold text-sm">-</button>
+            <button onclick="updateClientStamps('${c.id}', 1)" class="w-8 h-8 rounded-xl gold-gradient text-charcoal font-bold text-sm">+</button>
+            <button onclick="resetClientCard('${c.id}')" class="px-2.5 h-8 rounded-xl bg-red-50 text-red-600 text-[11px] font-bold" title="Reiniciar tarjeta">
+              <i class="fa-solid fa-rotate-left"></i>
+            </button>
+          </div>
+        </div>`
+        )
+        .join('');
+    }
+
+    // Admin: Agenda y bloqueo de horarios
+    function toggleBlockSlot(date, time) {
+      state.blockedSlots[date] = state.blockedSlots[date] || [];
+      const idx = state.blockedSlots[date].indexOf(time);
+      if (idx === -1) {
+        state.blockedSlots[date].push(time);
+        showToast(`Horario ${time} bloqueado`);
+      } else {
+        state.blockedSlots[date].splice(idx, 1);
+        showToast(`Horario ${time} liberado`);
+      }
+      saveState();
+      renderAdminAgenda();
+    }
+
+    function deleteAppointment(id) {
+      state.appointments = state.appointments.filter(a => a.id !== id);
+      saveState();
+      renderAdminAgenda();
+      showToast('Cita eliminada');
+    }
+
+    function renderAdminAgenda() {
+      const dateInput = document.getElementById('admin-agenda-date');
+      if (!dateInput.value) dateInput.value = getTodayISO();
+      const date = dateInput.value;
+
+      const blocked = state.blockedSlots[date] || [];
+      const grid = document.getElementById('admin-slots-grid');
+      grid.innerHTML = TIME_SLOTS.map(time => {
+        const isBlocked = blocked.includes(time);
+        return `
+          <button onclick="toggleBlockSlot('${date}', '${time}')"
+            class="py-2 rounded-xl text-xs font-bold border transition ${
+              isBlocked ? 'bg-red-50 border-red-300 text-red-700' : 'bg-offwhite border-zinc-300 text-charcoal'
+            }">
+            ${time} ${isBlocked ? '🔒' : '✓'}
+          </button>`;
+      }).join('');
+
+      const list = document.getElementById('admin-appointments-list');
+      if (!state.appointments.length) {
+        list.innerHTML = `<p class="text-xs text-zinc-400 text-center py-2">Sin citas agendadas todavía.</p>`;
+        return;
+      }
+
+      list.innerHTML = state.appointments
+        .map(
+          a => `
+        <div class="p-3 rounded-2xl bg-offwhite border border-zinc-200 flex items-start justify-between gap-2">
+          <div class="text-xs space-y-0.5">
+            <p class="font-extrabold text-charcoal">${a.date} • ${a.time} — ${formatCLP(a.total)}</p>
+            <p class="font-semibold text-zinc-700">${a.name} (${a.phone})</p>
+            <p class="text-[11px] text-zinc-500">${a.service}${a.extras?.length ? ' + ' + a.extras.join(', ') : ''}</p>
+          </div>
+          <button onclick="deleteAppointment('${a.id}')" class="w-8 h-8 rounded-xl bg-red-50 text-red-600 text-xs shrink-0">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>`
+        )
+        .join('');
+    }
+
+    // Modal instalar App
+    function openInstallModal() {
+      const m = document.getElementById('install-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeInstallModal() {
+      const m = document.getElementById('install-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    // Inicialización
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('booking-date').value = getTodayISO();
+      selectService('local');
+      renderFeaturedCapsule();
+      switchTab('inicio');
+    });
+  </script>
+</body>
+</html>
