@@ -944,39 +944,45 @@
       renderTimeSlots();
     }
 
-    async function enviarReservaPorCorreo(datosCita) {
-      try {
-        const extrasText = datosCita.extras.length ? ` + ${datosCita.extras.join(' + ')}` : '';
-        const res = await fetch(FORMSUBMIT_URL, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify({
-            _subject: `💈 Nueva cita SR Barber: ${datosCita.name} (${datosCita.date} ${datosCita.time})`,
-            _template: 'table',
-            Cliente: datosCita.name,
-            Teléfono: datosCita.phone,
-            Servicio: `${datosCita.service}${extrasText}`,
-            Fecha: datosCita.date,
-            Hora: datosCita.time,
-            Total: formatCLP(datosCita.total),
-          }),
-        });
-        return res.ok;
-      } catch (err) {
-        console.error('Error enviando correo con FormSubmit:', err);
-        return false;
-      }
+    function conLimiteTiempo(promesa, ms, etiqueta) {
+      let timer;
+      return Promise.race([
+        promesa,
+        new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error(`Tiempo agotado en ${etiqueta}`)), ms);
+        }),
+      ]).finally(() => clearTimeout(timer));
     }
 
-    async function submitBooking(e) {
+    function enviarReservaPorCorreo(datosCita) {
+      const extrasText = datosCita.extras.length ? ` + ${datosCita.extras.join(' + ')}` : '';
+      fetch(FORMSUBMIT_URL, {
+        method: 'POST',
+        keepalive: true,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          _subject: `💈 Nueva cita SR Barber: ${datosCita.name} (${datosCita.date} ${datosCita.time})`,
+          _template: 'table',
+          Cliente: datosCita.name,
+          Teléfono: datosCita.phone,
+          Servicio: `${datosCita.service}${extrasText}`,
+          Fecha: datosCita.date,
+          Hora: datosCita.time,
+          Total: formatCLP(datosCita.total),
+        }),
+      }).catch(err => {
+        console.warn('FormSubmit demoró o falló en segundo plano:', err);
+      });
+    }
+
+    function submitBooking(e) {
       e.preventDefault();
       const date = document.getElementById('booking-date').value;
       const name = document.getElementById('client-name').value.trim();
       const phone = document.getElementById('client-phone').value.trim();
-      const btn = document.getElementById('booking-submit-btn');
 
       if (!selectedTimeSlot) {
         showToast('Por favor elige un horario disponible');
@@ -988,6 +994,8 @@
         return;
       }
 
+      const bookedTime = selectedTimeSlot;
+      const slotId = `${date}_${bookedTime.replace(':', '')}`;
       const serviceLabel = selectedService === 'local' ? 'Corte en Local (incluye cejas)' : 'Corte a Domicilio (incluye cejas)';
       const extras = [];
       if (document.getElementById('extra-barba').checked) extras.push('Barba');
@@ -996,26 +1004,13 @@
 
       const newAppt = {
         date,
-        time: selectedTimeSlot,
+        time: bookedTime,
         service: serviceLabel,
         extras,
         total,
         name,
         phone,
       };
-
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enviando reserva…';
-
-      const [emailOk, cloudRes] = await Promise.all([
-        enviarReservaPorCorreo(newAppt),
-        window.SRCloud?.ready
-          ? window.SRCloud.crearReserva(newAppt)
-          : Promise.resolve({ citaGuardada: false, horaBloqueada: false }),
-      ]);
-
-      btn.disabled = false;
-      btn.innerHTML = '<i class="fa-solid fa-check-circle"></i> Confirmar Hora';
 
       const extrasText = extras.length ? ` + ${extras.join(' + ')}` : '';
       const waMsg = encodeURIComponent(
@@ -1024,14 +1019,10 @@
         `📞 Teléfono: ${phone}\n` +
         `✂️ Servicio: ${serviceLabel}${extrasText}\n` +
         `📅 Fecha: ${date}\n` +
-        `🕒 Hora: ${newAppt.time}\n` +
+        `🕒 Hora: ${bookedTime}\n` +
         `💰 Total: ${formatCLP(total)}`
       );
       const waUrl = `https://wa.me/${BARBER_WHATSAPP}?text=${waMsg}`;
-
-      const statusNote = emailOk
-        ? 'Solicitud enviada al correo del estudio.'
-        : 'No se pudo enviar al correo; envía el resumen por WhatsApp para asegurar tu hora.';
 
       const successCard = document.getElementById('booking-success-card');
       successCard.classList.remove('hidden');
@@ -1042,12 +1033,12 @@
           </div>
           <div>
             <p class="text-[11px] font-bold uppercase tracking-wider text-gold">¡Hora solicitada!</p>
-            <h3 class="font-bold text-base">${escapeHtml(date)} a las ${escapeHtml(newAppt.time)}</h3>
+            <h3 class="font-bold text-base">${escapeHtml(date)} a las ${escapeHtml(bookedTime)}</h3>
           </div>
         </div>
         <p class="text-xs text-zinc-300 leading-relaxed">
           ${escapeHtml(serviceLabel)}${escapeHtml(extrasText)} • Total: <strong class="text-gold">${formatCLP(total)}</strong>.<br/>
-          ${escapeHtml(statusNote)}${cloudRes?.horaBloqueada ? ' Horario bloqueado en la agenda.' : ''}
+          <span class="booking-sync-status text-amber-300">Guardando horario en la agenda…</span>
         </p>
         <a href="${waUrl}" target="_blank" rel="noopener noreferrer"
            class="w-full py-3 rounded-2xl bg-green-500 hover:bg-green-600 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg transition">
@@ -1057,9 +1048,39 @@
       `;
 
       selectedTimeSlot = '';
+      state.occupiedSlots.push({ id: slotId, date, time: bookedTime, createdAt: Date.now(), _optimistic: true });
       renderTimeSlots();
       successCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      showToast(emailOk ? '¡Hora enviada con éxito!' : 'Envía tu resumen por WhatsApp');
+      showToast('¡Hora lista! Envía el resumen por WhatsApp');
+
+      enviarReservaPorCorreo(newAppt);
+
+      const syncEl = successCard.querySelector('.booking-sync-status');
+      if (!window.SRCloud?.ready) {
+        if (syncEl) syncEl.textContent = 'Envía tu resumen por WhatsApp para confirmar la hora.';
+        return;
+      }
+
+      conLimiteTiempo(window.SRCloud.crearReserva(newAppt), 5000, 'Firestore')
+        .then(res => {
+          if (!syncEl || !syncEl.isConnected) return;
+          if (res.horaBloqueada) {
+            syncEl.className = 'booking-sync-status text-emerald-400';
+            syncEl.textContent = 'Horario bloqueado en la agenda. Envía tu WhatsApp para confirmar.';
+          } else {
+            state.occupiedSlots = state.occupiedSlots.filter(s => !(s.id === slotId && s._optimistic));
+            renderTimeSlots();
+            syncEl.className = 'booking-sync-status text-amber-300';
+            syncEl.textContent = 'No se pudo bloquear en la agenda; envía tu WhatsApp para asegurar la hora.';
+          }
+        })
+        .catch(err => {
+          console.warn('Firestore demoró o falló al reservar:', err);
+          if (syncEl && syncEl.isConnected) {
+            syncEl.className = 'booking-sync-status text-amber-300';
+            syncEl.textContent = 'La agenda tardó en responder; envía tu WhatsApp para confirmar tu hora.';
+          }
+        });
     }
 
     function renderLoyaltySection() {
@@ -1630,25 +1651,24 @@
       },
       async crearReserva(cita) {
         const slotId = `${cita.date}_${cita.time.replace(":", "")}`;
-        let horaBloqueada = false;
-        let citaGuardada = false;
-        try {
-          await setDoc(doc(db, "ocupados", slotId), {
+        const [bloqueoRes, citaRes] = await Promise.allSettled([
+          setDoc(doc(db, "ocupados", slotId), {
             date: cita.date,
             time: cita.time,
             createdAt: Date.now()
-          });
-          horaBloqueada = true;
-        } catch (err) {
-          console.warn("No se pudo bloquear en ocupados:", err);
+          }),
+          addDoc(citasCol, { ...cita, slotId, createdAt: Date.now() })
+        ]);
+        if (bloqueoRes.status === "rejected") {
+          console.warn("No se pudo bloquear en ocupados:", bloqueoRes.reason);
         }
-        try {
-          await addDoc(citasCol, { ...cita, slotId, createdAt: Date.now() });
-          citaGuardada = true;
-        } catch (err) {
-          console.warn("No se pudo guardar cita privada:", err);
+        if (citaRes.status === "rejected") {
+          console.warn("No se pudo guardar cita privada:", citaRes.reason);
         }
-        return { citaGuardada, horaBloqueada };
+        return {
+          horaBloqueada: bloqueoRes.status === "fulfilled",
+          citaGuardada: citaRes.status === "fulfilled"
+        };
       },
       async eliminarCita(id) {
         await deleteDoc(doc(db, "citas", id));
