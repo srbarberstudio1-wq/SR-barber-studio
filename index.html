@@ -499,7 +499,7 @@
               <input type="date" id="admin-agenda-date" onchange="renderAdminAgenda()"
                      class="w-full px-3.5 py-2 rounded-xl border border-zinc-300 text-sm font-semibold bg-offwhite" />
               <div id="admin-slots-grid" class="grid grid-cols-3 gap-2"></div>
-              <p class="text-[11px] text-zinc-400">✓ Libre • 🔒 Bloqueado manual • 👤 Reservado por cliente</p>
+              <p class="text-[11px] text-zinc-400">✓ Libre • 🔒 Bloqueado manual • 👤 Ocupado (toca para liberar si no hay cita abajo)</p>
             </div>
 
             <div class="bg-white rounded-3xl p-4 shadow-sm border border-zinc-200/80 space-y-2.5">
@@ -827,7 +827,7 @@
       toast.textContent = msg;
       toast.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2800);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3000);
     }
 
     function switchTab(tab) {
@@ -1502,11 +1502,48 @@
       });
     }
 
+    async function releaseOccupiedSlot(date, time) {
+      if (!window.SRCloud?.ready || !isAdminLoggedIn) return;
+      const slotId = `${date}_${time.replace(':', '')}`;
+      const matchingAppt = state.appointments.find(a => a.date === date && a.time === time);
+      if (matchingAppt) {
+        showToast(`Usa el basurero en la cita de ${matchingAppt.name} para borrar y liberar la hora`);
+        return;
+      }
+      if (!confirm(`¿Liberar el horario ${time} del ${date} para que vuelva a estar disponible?`)) return;
+      try {
+        const matchingSlots = state.occupiedSlots.filter(s => s.id === slotId || (s.date === date && s.time === time));
+        const idsToDelete = [...new Set([slotId, ...matchingSlots.map(s => s.id)])];
+        await Promise.all(idsToDelete.map(id => window.SRCloud.liberarOcupado(id)));
+        state.occupiedSlots = state.occupiedSlots.filter(s => !idsToDelete.includes(s.id) && !(s.date === date && s.time === time));
+        renderTimeSlots();
+        renderAdminAgenda();
+        showToast(`Horario ${time} liberado en vivo`);
+      } catch (err) {
+        console.error('Error liberando horario ocupado:', err);
+        showToast('No se pudo liberar el horario. Revisa tus reglas de Firestore.');
+      }
+    }
+
     async function deleteAppointment(id) {
       if (!window.SRCloud?.ready || !isAdminLoggedIn) return;
+      const appt = state.appointments.find(a => a.id === id);
+      const slotId = appt?.slotId || (appt?.date && appt?.time ? `${appt.date}_${appt.time.replace(':', '')}` : '');
       try {
-        await window.SRCloud.eliminarCita(id);
-        showToast('Cita eliminada');
+        const res = await window.SRCloud.eliminarCita(id, slotId);
+        if (slotId) {
+          state.occupiedSlots = state.occupiedSlots.filter(
+            s => s.id !== slotId && !(appt?.date && appt?.time && s.date === appt.date && s.time === appt.time)
+          );
+        }
+        state.appointments = state.appointments.filter(a => a.id !== id);
+        renderTimeSlots();
+        renderAdminAgenda();
+        if (res.horarioLiberado) {
+          showToast('Cita eliminada y horario liberado');
+        } else {
+          showToast('Cita eliminada, pero no se pudo liberar la hora en Firestore');
+        }
       } catch (err) {
         console.error(err);
         showToast('No se pudo eliminar la cita');
@@ -1524,7 +1561,7 @@
         const isBlocked = blocked.includes(time);
         const isReserved = state.occupiedSlots.some(s => s.date === date && s.time === time);
         if (isReserved && !isBlocked) {
-          return `<button type="button" disabled class="py-2 rounded-xl text-xs font-bold border bg-amber-50 border-gold/50 text-gold-dark cursor-not-allowed">${time} 👤</button>`;
+          return `<button type="button" onclick="releaseOccupiedSlot('${date}', '${time}')" title="Toca para liberar este horario" class="py-2 rounded-xl text-xs font-bold border bg-amber-50 border-gold/50 text-gold-dark hover:bg-amber-100 active:scale-95 transition">${time} 👤</button>`;
         }
         return `
           <button onclick="toggleBlockSlot('${date}', '${time}')"
@@ -1670,8 +1707,25 @@
           citaGuardada: citaRes.status === "fulfilled"
         };
       },
-      async eliminarCita(id) {
-        await deleteDoc(doc(db, "citas", id));
+      async liberarOcupado(slotId) {
+        await deleteDoc(doc(db, "ocupados", slotId));
+      },
+      async eliminarCita(id, slotId) {
+        const tareas = [deleteDoc(doc(db, "citas", id))];
+        if (slotId) {
+          tareas.push(deleteDoc(doc(db, "ocupados", slotId)));
+        }
+        const [citaRes, bloqueoRes] = await Promise.allSettled(tareas);
+        if (citaRes.status === "rejected") {
+          throw citaRes.reason;
+        }
+        if (bloqueoRes && bloqueoRes.status === "rejected") {
+          console.warn("No se pudo liberar en ocupados:", bloqueoRes.reason);
+        }
+        return {
+          citaEliminada: true,
+          horarioLiberado: !slotId || bloqueoRes?.status === "fulfilled"
+        };
       }
     };
 
