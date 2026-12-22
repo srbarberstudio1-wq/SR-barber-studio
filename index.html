@@ -1,284 +1,303 @@
-function renderAdminPosts() {
-      const list = document.getElementById('admin-posts-list');
-      list.innerHTML = state.posts
-        .map(
-          p => `
-        <div class="bg-white rounded-2xl p-3.5 border border-zinc-200 flex items-start justify-between gap-2">
-          <div>
-            <div class="flex items-center gap-1.5 mb-0.5">
-              <span class="text-[10px] font-extrabold uppercase text-gold-dark">${escapeHtml(p.tag)}</span>
-              ${p.pinned ? '<i class="fa-solid fa-thumbtack text-[10px] text-gold-dark"></i>' : ''}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SR BARBER STUDIO — Reserva & Premios</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Bebas Neue -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gold: {
+              light: '#FFE57F',
+              DEFAULT: '#F5C518',
+              bright: '#FFD700',
+              dark: '#C99700',
+            },
+            charcoal: '#111111',
+            offwhite: '#FAFAFA',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Bebas Neue', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #F4F4F5;
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .gold-gradient {
+      background: linear-gradient(135deg, #FFE066 0%, #F5C518 45%, #D49B00 100%);
+    }
+
+    .gold-text-gradient {
+      background: linear-gradient(135deg, #FFE066 0%, #F5C518 50%, #C99700 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .card-vip {
+      background: linear-gradient(145deg, #FFFFFF 0%, #FFFDF2 55%, #FFF6CE 100%);
+      border: 1.5px solid #F5C518;
+    }
+
+    .card-vip-dark {
+      background: linear-gradient(145deg, #1A1A1A 0%, #111111 60%, #241D07 100%);
+      border: 1.5px solid rgba(245, 197, 24, 0.65);
+    }
+
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.7); }
+      50% { box-shadow: 0 0 22px 6px rgba(255, 215, 0, 0.45); }
+    }
+
+    .prize-unlocked {
+      animation: pulseGold 2s infinite;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .pb-safe {
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    }
+
+    .tab-view {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="text-charcoal min-h-screen flex justify-center">
+
+  <div id="app" class="w-full max-w-md bg-offwhite min-h-screen shadow-2xl relative flex flex-col overflow-x-hidden">
+
+    <!-- HEADER -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-zinc-200/80 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('inicio')">
+        <div class="w-10 h-10 rounded-xl bg-charcoal flex flex-col items-center justify-center shadow-md border border-gold/40">
+          <span class="font-display text-2xl leading-none gold-text-gradient tracking-wider">SR</span>
+        </div>
+        <div class="leading-tight">
+          <div class="font-display text-xl tracking-wider text-charcoal leading-none">SR <span class="text-gold-dark">BARBER</span></div>
+          <div class="text-[10px] font-bold tracking-[0.22em] text-zinc-500 uppercase">Studio • @sr_barber1_</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a href="https://www.instagram.com/sr_barber1_/" target="_blank" rel="noopener noreferrer"
+           class="w-9 h-9 rounded-full bg-zinc-100 hover:bg-zinc-200 flex items-center justify-center text-charcoal transition active:scale-95"
+           title="Instagram @sr_barber1_">
+          <i class="fa-brands fa-instagram text-lg"></i>
+        </a>
+        <a href="https://wa.me/56948749686?text=Hola%20SR%20BARBER%2C%20quiero%20agendar%20un%20corte" target="_blank" rel="noopener noreferrer"
+           class="h-9 px-3 rounded-full bg-charcoal text-gold flex items-center gap-1.5 text-xs font-bold shadow-sm hover:opacity-90 transition active:scale-95">
+          <i class="fa-brands fa-whatsapp text-sm text-green-400"></i>
+          <span>WhatsApp</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- CONTENIDO -->
+    <main class="flex-1 px-4 pt-4 pb-28 space-y-5">
+
+      <!-- VISTA 1: INICIO -->
+      <section id="view-inicio" class="tab-view space-y-5">
+        <div class="rounded-3xl bg-charcoal text-white p-5 relative overflow-hidden shadow-xl border border-gold/30">
+          <div class="absolute -top-10 -right-10 w-36 h-36 rounded-full gold-gradient opacity-20 blur-2xl"></div>
+          <div class="absolute bottom-0 right-3 opacity-10 text-8xl font-display select-none">SR</div>
+
+          <div class="relative z-10 flex items-start justify-between">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gold/15 border border-gold/40 text-gold text-[11px] font-bold uppercase tracking-wider mb-3">
+                <span class="w-1.5 h-1.5 rounded-full bg-gold animate-pulse"></span>
+                Agenda abierta
+              </span>
+              <h1 class="font-display text-6xl leading-[0.88] gold-text-gradient tracking-wide">SR</h1>
+              <p class="font-display text-2xl tracking-[0.18em] text-white -mt-1">BARBER STUDIO</p>
+              <p class="text-xs text-zinc-400 mt-1">Cortes urbanos • Fade • Cejas • Barba • Diseño</p>
             </div>
-            <p class="text-xs font-bold text-charcoal">${escapeHtml(p.title)}</p>
-            <p class="text-[11px] text-zinc-500 line-clamp-2">${escapeHtml(p.message)}</p>
+            <div class="w-14 h-14 rounded-2xl gold-gradient flex items-center justify-center text-charcoal shadow-lg">
+              <i class="fa-solid fa-scissors text-2xl"></i>
+            </div>
           </div>
-          <div class="flex gap-1.5 shrink-0">
-            <button onclick="editAdminPost('${escapeHtml(p.id)}')" class="w-8 h-8 rounded-xl bg-zinc-100 text-zinc-700 text-xs"><i class="fa-solid fa-pen"></i></button>
-            <button onclick="deleteAdminPost('${escapeHtml(p.id)}')" class="w-8 h-8 rounded-xl bg-red-50 text-red-600 text-xs"><i class="fa-solid fa-trash"></i></button>
-          </div>
-        </div>`
-        )
-        .join('');
-    }
 
-    // Admin: Premios
-    function addLoyaltyClient(e) {
-      e.preventDefault();
-      const name = document.getElementById('new-loyalty-name').value.trim();
-      if (!name) return;
-      if (state.clients.some(c => c.name.toLowerCase() === name.toLowerCase())) {
-        showToast('Ese cliente ya existe');
-        return;
-      }
-      const nextClients = [...state.clients, { id: 'c_' + Date.now(), name, stamps: 0 }];
-      saveCloudState(state.posts, nextClients, state.blockedSlots).then(ok => {
-        if (ok) {
-          document.getElementById('new-loyalty-name').value = '';
-          showToast(`Cliente ${name} agregado en vivo`);
-        }
-      });
-    }
-
-    function updateClientStamps(id, delta) {
-      const nextClients = state.clients.map(c =>
-        c.id === id ? { ...c, stamps: Math.max(0, Math.min(8, c.stamps + delta)) } : c
-      );
-      saveCloudState(state.posts, nextClients, state.blockedSlots);
-    }
-
-    function resetClientCard(id) {
-      const target = state.clients.find(c => c.id === id);
-      if (!target) return;
-      const nextClients = state.clients.map(c => (c.id === id ? { ...c, stamps: 0 } : c));
-      saveCloudState(state.posts, nextClients, state.blockedSlots).then(ok => {
-        if (ok) {
-          if (window._confettiShownFor) window._confettiShownFor.delete(target.name);
-          showToast(`Tarjeta de ${target.name} reiniciada`);
-        }
-      });
-    }
-
-    function renderAdminLoyalty() {
-      const list = document.getElementById('admin-loyalty-list');
-      list.innerHTML = state.clients
-        .map(
-          c => `
-        <div class="bg-white rounded-2xl p-3.5 border border-zinc-200 flex items-center justify-between gap-2">
-          <div>
-            <p class="font-bold text-sm text-charcoal">${escapeHtml(c.name)}</p>
-            <p class="text-[11px] font-semibold ${c.stamps >= 8 ? 'text-gold-dark' : 'text-zinc-500'}">
-              ${c.stamps >= 8 ? '👑 ¡Premio $2.000 disponible!' : `${c.stamps} / 8 casillas marcadas`}
-            </p>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button onclick="updateClientStamps('${escapeHtml(c.id)}', -1)" class="w-8 h-8 rounded-xl bg-zinc-100 font-bold text-sm">-</button>
-            <button onclick="updateClientStamps('${escapeHtml(c.id)}', 1)" class="w-8 h-8 rounded-xl gold-gradient text-charcoal font-bold text-sm">+</button>
-            <button onclick="resetClientCard('${escapeHtml(c.id)}')" class="px-2.5 h-8 rounded-xl bg-red-50 text-red-600 text-[11px] font-bold" title="Reiniciar tarjeta">
-              <i class="fa-solid fa-rotate-left"></i>
+          <div class="relative z-10 mt-5 flex gap-2.5">
+            <button onclick="switchTab('agendar')"
+                    class="flex-1 gold-gradient text-charcoal font-extrabold text-sm py-3 px-4 rounded-2xl shadow-lg active:scale-95 transition flex items-center justify-center gap-2">
+              <i class="fa-regular fa-calendar-check"></i>
+              Agendar Hora
+            </button>
+            <button onclick="switchTab('premios')"
+                    class="flex-1 bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-sm py-3 px-4 rounded-2xl active:scale-95 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-ticket text-gold"></i>
+              Mi Ticket
             </button>
           </div>
-        </div>`
-        )
-        .join('');
-    }
+        </div>
 
-    // Admin: Agenda y bloqueo manual
-    function toggleBlockSlot(date, time) {
-      const nextBlocked = { ...state.blockedSlots };
-      const daySlots = [...(nextBlocked[date] || [])];
-      const idx = daySlots.indexOf(time);
-      let msg = '';
-      if (idx === -1) {
-        daySlots.push(time);
-        msg = `Horario ${time} bloqueado en vivo`;
-      } else {
-        daySlots.splice(idx, 1);
-        msg = `Horario ${time} liberado en vivo`;
-      }
-      nextBlocked[date] = daySlots;
-      saveCloudState(state.posts, state.clients, nextBlocked).then(ok => {
-        if (ok) showToast(msg);
-      });
-    }
+        <div id="featured-capsule-container"></div>
 
-    async function deleteAppointment(id) {
-      if (!window.SRCloud?.ready || !isAdminLoggedIn) return;
-      try {
-        await window.SRCloud.eliminarCita(id);
-        showToast('Cita eliminada');
-      } catch (err) {
-        console.error(err);
-        showToast('No se pudo eliminar la cita');
-      }
-    }
-
-    function renderAdminAgenda() {
-      const dateInput = document.getElementById('admin-agenda-date');
-      if (!dateInput.value) dateInput.value = getTodayISO();
-      const date = dateInput.value;
-
-      const blocked = state.blockedSlots[date] || [];
-      const grid = document.getElementById('admin-slots-grid');
-      grid.innerHTML = TIME_SLOTS.map(time => {
-        const isBlocked = blocked.includes(time);
-        const isReserved = state.occupiedSlots.some(s => s.date === date && s.time === time);
-        if (isReserved && !isBlocked) {
-          return `<button type="button" disabled class="py-2 rounded-xl text-xs font-bold border bg-amber-50 border-gold/50 text-gold-dark cursor-not-allowed">${time} 👤</button>`;
-        }
-        return `
-          <button onclick="toggleBlockSlot('${date}', '${time}')"
-            class="py-2 rounded-xl text-xs font-bold border transition ${
-              isBlocked ? 'bg-red-50 border-red-300 text-red-700' : 'bg-offwhite border-zinc-300 text-charcoal'
-            }">
-            ${time} ${isBlocked ? '🔒' : '✓'}
-          </button>`;
-      }).join('');
-
-      const list = document.getElementById('admin-appointments-list');
-      if (!state.appointments.length) {
-        list.innerHTML = `<p class="text-xs text-zinc-400 text-center py-2">Sin citas agendadas todavía.</p>`;
-        return;
-      }
-
-      list.innerHTML = state.appointments
-        .map(
-          a => `
-        <div class="p-3 rounded-2xl bg-offwhite border border-zinc-200 flex items-start justify-between gap-2">
-          <div class="text-xs space-y-0.5">
-            <p class="font-extrabold text-charcoal">${escapeHtml(a.date)} • ${escapeHtml(a.time)} — ${formatCLP(a.total)}</p>
-            <p class="font-semibold text-zinc-700">${escapeHtml(a.name)} (${escapeHtml(a.phone)})</p>
-            <p class="text-[11px] text-zinc-500">${escapeHtml(a.service)}${a.extras?.length ? ' + ' + escapeHtml(a.extras.join(', ')) : ''}</p>
+        <div class="bg-white rounded-3xl p-5 shadow-sm border border-zinc-200/80">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="font-display text-2xl tracking-wider text-charcoal leading-none">PRECIOS Y SERVICIOS</h2>
+              <p class="text-xs text-zinc-500 mt-0.5">Valores en pesos chilenos (CLP)</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-amber-50 border border-gold/40 text-gold-dark text-[11px] font-bold">
+              <i class="fa-solid fa-star mr-1"></i>Incluye cejas
+            </span>
           </div>
-          <button onclick="deleteAppointment('${escapeHtml(a.id)}')" class="w-8 h-8 rounded-xl bg-red-50 text-red-600 text-xs shrink-0">
-            <i class="fa-solid fa-trash"></i>
-          </button>
-        </div>`
-        )
-        .join('');
-    }
 
-    function openInstallModal() {
-      const m = document.getElementById('install-modal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-    }
+          <div class="space-y-3">
+            <div class="flex items-center justify-between p-3 rounded-2xl bg-offwhite border border-zinc-200/70">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-charcoal text-gold flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-scissors"></i>
+                </div>
+                <div>
+                  <p class="font-bold text-sm text-charcoal">Corte de pelo</p>
+                  <p class="text-[11px] text-zinc-500">En local • Incluye cejas</p>
+                </div>
+              </div>
+              <span class="font-display text-2xl tracking-wide text-charcoal">$7.000</span>
+            </div>
 
-    function closeInstallModal() {
-      const m = document.getElementById('install-modal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
+            <div class="flex items-center justify-between p-3 rounded-2xl bg-offwhite border border-zinc-200/70">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-charcoal text-gold flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-house-user"></i>
+                </div>
+                <div>
+                  <p class="font-bold text-sm text-charcoal">Corte a domicilio</p>
+                  <p class="text-[11px] text-zinc-500">Vamos a tu casa • Incluye cejas</p>
+                </div>
+              </div>
+              <span class="font-display text-2xl tracking-wide text-charcoal">$8.000</span>
+            </div>
 
-    window.addEventListener('DOMContentLoaded', () => {
-      document.getElementById('booking-date').value = getTodayISO();
-      selectService('local');
-      renderFeaturedCapsule();
-      switchTab('inicio');
-      initCloudSync();
-    });
-  </script>
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              <div class="p-3 rounded-2xl bg-amber-50/70 border border-gold/40 flex items-center justify-between">
+                <div>
+                  <p class="text-[10px] font-bold uppercase text-gold-dark tracking-wider">Adicional</p>
+                  <p class="font-bold text-sm text-charcoal">Barba</p>
+                </div>
+                <span class="font-display text-xl text-charcoal">+$1.000</span>
+              </div>
+              <div class="p-3 rounded-2xl bg-amber-50/70 border border-gold/40 flex items-center justify-between">
+                <div>
+                  <p class="text-[10px] font-bold uppercase text-gold-dark tracking-wider">Adicional</p>
+                  <p class="font-bold text-sm text-charcoal">Diseño</p>
+                </div>
+                <span class="font-display text-xl text-charcoal">+$1.000</span>
+              </div>
+            </div>
+          </div>
+        </div>
 
-  <!-- Módulo Firebase Firestore + Auth -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-    import {
-      getFirestore,
-      doc,
-      setDoc,
-      addDoc,
-      deleteDoc,
-      collection,
-      onSnapshot,
-      query,
-      orderBy
-    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
-    import {
-      getAuth,
-      signInWithEmailAndPassword,
-      sendPasswordResetEmail,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+        <div onclick="switchTab('premios')" class="cursor-pointer card-vip rounded-3xl p-4 flex items-center gap-4 shadow-sm active:scale-[0.98] transition">
+          <div class="w-12 h-12 rounded-2xl gold-gradient flex items-center justify-center text-charcoal shrink-0 shadow">
+            <i class="fa-solid fa-crown text-xl"></i>
+          </div>
+          <div class="flex-1">
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-gold-dark">Tarjeta VIP de Fidelidad</p>
+            <p class="text-sm font-bold text-charcoal leading-snug">¡Tu 8vo corte te sale solo <span class="underline decoration-gold decoration-2">$2.000</span>!</p>
+          </div>
+          <i class="fa-solid fa-chevron-right text-gold-dark"></i>
+        </div>
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyBT0ehwxOYyQQ353yyMDhCuO_ywkNE6g2Y",
-      authDomain: "sr-barber-studio-f67d7.firebaseapp.com",
-      projectId: "sr-barber-studio-f67d7",
-      storageBucket: "sr-barber-studio-f67d7.firebasestorage.app",
-      messagingSenderId: "969806621372",
-      appId: "1:969806621372:web:11a190311aee956283feb9"
-    };
+        <button onclick="openInstallModal()"
+                class="w-full bg-white hover:bg-zinc-50 border border-zinc-300 rounded-2xl p-3.5 flex items-center justify-between shadow-sm active:scale-[0.98] transition">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-zinc-900 text-gold flex items-center justify-center">
+              <i class="fa-solid fa-mobile-screen-button"></i>
+            </div>
+            <div class="text-left">
+              <p class="text-sm font-bold text-charcoal">Instalar App en iPhone / Android</p>
+              <p class="text-[11px] text-zinc-500">Ábrela directo desde tu pantalla de inicio</p>
+            </div>
+          </div>
+          <span class="text-xs font-bold text-gold-dark bg-amber-50 px-2.5 py-1 rounded-full border border-gold/40">Ver</span>
+        </button>
 
-    const ready = true;
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    const auth = getAuth(app);
+        <div class="text-center text-xs text-zinc-500 pt-1 pb-2 space-y-1">
+          <p class="font-semibold text-zinc-700"><i class="fa-solid fa-phone text-gold-dark mr-1"></i>+569 4874 9686</p>
+          <p><i class="fa-brands fa-instagram text-gold-dark mr-1"></i>@sr_barber1_ • SR BARBER STUDIO</p>
+        </div>
+      </section>
 
-    const estadoRef = doc(db, "srbarber", "estado");
-    const ocupadosCol = collection(db, "ocupados");
-    const citasCol = collection(db, "citas");
+      <!-- VISTA 2: AGENDAR CITA -->
+      <section id="view-agendar" class="tab-view hidden space-y-4">
+        <div>
+          <h2 class="font-display text-3xl tracking-wider text-charcoal leading-none">AGENDAR CITA</h2>
+          <p class="text-xs text-zinc-500 mt-1">Elige tu servicio, horario disponible y confirma tu reserva.</p>
+        </div>
 
-    window.SRCloud = {
-      ready,
-      loginAdmin(password) {
-        return signInWithEmailAndPassword(auth, "srbarberstudio1@gmail.com", password);
-      },
-      enviarRecuperacion() {
-        return sendPasswordResetEmail(auth, "srbarberstudio1@gmail.com");
-      },
-      logoutAdmin() {
-        return signOut(auth);
-      },
-      onAuthChange(cb) {
-        return onAuthStateChanged(auth, cb);
-      },
-      escucharEstado(cb, onErr) {
-        return onSnapshot(estadoRef, snap => cb(snap.exists(), snap.exists() ? snap.data() : null), onErr);
-      },
-      guardarEstado(datos) {
-        return setDoc(estadoRef, datos, { merge: true });
-      },
-      escucharOcupados(cb, onErr) {
-        return onSnapshot(ocupadosCol, snap => {
-          cb(snap.docs.map(d => ({ id: d.id, ...d.data() })));
-        }, onErr);
-      },
-      escucharCitas(cb, onErr) {
-        const q = query(citasCol, orderBy("createdAt", "desc"));
-        return onSnapshot(q, snap => {
-          cb(snap.docs.map(d => ({ id: d.id, ...d.data() })));
-        }, onErr);
-      },
-      async crearReserva(cita) {
-        const slotId = `${cita.date}_${cita.time.replace(":", "")}`;
-        let horaBloqueada = false;
-        let citaGuardada = false;
-        try {
-          await setDoc(doc(db, "ocupados", slotId), {
-            date: cita.date,
-            time: cita.time,
-            createdAt: Date.now()
-          });
-          horaBloqueada = true;
-        } catch (err) {
-          console.warn("No se pudo bloquear en ocupados:", err);
-        }
-        try {
-          await addDoc(citasCol, { ...cita, slotId, createdAt: Date.now() });
-          citaGuardada = true;
-        } catch (err) {
-          console.warn("No se pudo guardar cita privada:", err);
-        }
-        return { citaGuardada, horaBloqueada };
-      },
-      async eliminarCita(id) {
-        await deleteDoc(doc(db, "citas", id));
-      }
-    };
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-zinc-200/80 space-y-3">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-zinc-500">1. Servicio Principal</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" id="srv-local" onclick="selectService('local')"
+                    class="p-3.5 rounded-2xl border-2 text-left transition active:scale-95">
+              <div class="flex items-center justify-between mb-1">
+                <i class="fa-solid fa-scissors text-gold-dark"></i>
+                <span class="font-display text-xl text-charcoal">$7.000</span>
+              </div>
+              <p class="font-bold text-xs text-charcoal">Corte en Local</p>
+              <p class="text-[10px] text-zinc-500">Incluye cejas</p>
+            </button>
 
-    if (typeof initCloudSync === "function") {
-      initCloudSync();
-    }
-  </script>
-</body>
-</html>
+            <button type="button" id="srv-domicilio" onclick="selectService('domicilio')"
+                    class="p-3.5 rounded-2xl border-2 text-left transition active:scale-95">
+              <div class="flex items-center justify-between mb-1">
+                <i class="fa-solid fa-house-user text-gold-dark"></i>
+                <span class="font-display text-xl text-charcoal">$8.000</span>
+              </div>
+              <p class="font-bold text-xs text-charcoal">A Domicilio</p>
+              <p class="text-[10px] text-zinc-500">Incluye cejas</p>
+            </button>
+          </div>
+
+          <div class="pt-2 border-t border-zinc-100">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-zinc-500 mb-2">Adicionales opcionales</p>
+            <div class="grid grid-cols-2 gap-2.5">
+              <label class="flex items-center justify-between p-3 rounded-xl bg-offwhite border border-zinc-200 cursor-pointer">
+                <div class="flex items-center gap-2">
+                  <input type="checkbox" id="extra-barba" onchange="updateBookingTotal()" class="w-4 h-4 accent-amber-500 rounded" />
+                  <span class="text-xs font-bold">Barba</span>
+                </div>
+                <span class="text-xs font-extrabold text-gold-dark">+$1.000</span>
+              </label>
+
+              <label class="flex items-center justify-between p-3 rounded-xl bg-offwhite border border-zinc-200 cursor-pointer">
+                <div class="flex items-center gap-2">
+                  <input type="checkbox" id="extra-diseno" onchange="updateBookingTotal()" class="w-4 h-4 accent-amber-500 rounded" />
+                  <span class="text-xs font-bold">Diseño</span>
+                </div>
+                <span class="text-xs font-extrabold text-gold-dark">+$
