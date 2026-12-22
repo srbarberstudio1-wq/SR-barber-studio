@@ -1,4 +1,24 @@
-.join('');
+function renderAdminPosts() {
+      const list = document.getElementById('admin-posts-list');
+      list.innerHTML = state.posts
+        .map(
+          p => `
+        <div class="bg-white rounded-2xl p-3.5 border border-zinc-200 flex items-start justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-1.5 mb-0.5">
+              <span class="text-[10px] font-extrabold uppercase text-gold-dark">${escapeHtml(p.tag)}</span>
+              ${p.pinned ? '<i class="fa-solid fa-thumbtack text-[10px] text-gold-dark"></i>' : ''}
+            </div>
+            <p class="text-xs font-bold text-charcoal">${escapeHtml(p.title)}</p>
+            <p class="text-[11px] text-zinc-500 line-clamp-2">${escapeHtml(p.message)}</p>
+          </div>
+          <div class="flex gap-1.5 shrink-0">
+            <button onclick="editAdminPost('${escapeHtml(p.id)}')" class="w-8 h-8 rounded-xl bg-zinc-100 text-zinc-700 text-xs"><i class="fa-solid fa-pen"></i></button>
+            <button onclick="deleteAdminPost('${escapeHtml(p.id)}')" class="w-8 h-8 rounded-xl bg-red-50 text-red-600 text-xs"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>`
+        )
+        .join('');
     }
 
     // Admin: Premios
@@ -189,19 +209,14 @@
       appId: "1:969806621372:web:11a190311aee956283feb9"
     };
 
-    const ready = typeof firebaseConfig.apiKey === "string" && !firebaseConfig.apiKey.includes("PEGA_TU_API_KEY_AQUI");
-    let db = null;
-    let auth = null;
+    const ready = true;
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
 
-    if (ready) {
-      const app = initializeApp(firebaseConfig);
-      db = getFirestore(app);
-      auth = getAuth(app);
-    }
-
-    const estadoRef = ready ? doc(db, "srbarber", "estado") : null;
-    const ocupadosCol = ready ? collection(db, "ocupados") : null;
-    const citasCol = ready ? collection(db, "citas") : null;
+    const estadoRef = doc(db, "srbarber", "estado");
+    const ocupadosCol = collection(db, "ocupados");
+    const citasCol = collection(db, "citas");
 
     window.SRCloud = {
       ready,
@@ -215,31 +230,26 @@
         return signOut(auth);
       },
       onAuthChange(cb) {
-        if (!ready) return () => {};
         return onAuthStateChanged(auth, cb);
       },
       escucharEstado(cb, onErr) {
-        if (!ready) return () => {};
         return onSnapshot(estadoRef, snap => cb(snap.exists(), snap.exists() ? snap.data() : null), onErr);
       },
       guardarEstado(datos) {
         return setDoc(estadoRef, datos, { merge: true });
       },
       escucharOcupados(cb, onErr) {
-        if (!ready) return () => {};
         return onSnapshot(ocupadosCol, snap => {
           cb(snap.docs.map(d => ({ id: d.id, ...d.data() })));
         }, onErr);
       },
       escucharCitas(cb, onErr) {
-        if (!ready) return () => {};
         const q = query(citasCol, orderBy("createdAt", "desc"));
         return onSnapshot(q, snap => {
           cb(snap.docs.map(d => ({ id: d.id, ...d.data() })));
         }, onErr);
       },
       async crearReserva(cita) {
-        if (!ready) return { citaGuardada: false, horaBloqueada: false };
         const slotId = `${cita.date}_${cita.time.replace(":", "")}`;
         let horaBloqueada = false;
         let citaGuardada = false;
